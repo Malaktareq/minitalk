@@ -16,9 +16,6 @@ This project is part of the **42 Amman** curriculum and focuses on understanding
 - [Project Structure](#project-structure)
 - [What I Learned](#what-i-learned)
 - [How It Works](#how-it-works)
-- [Contributing](#contributing)
-- [License](#license)
-- [Contact](#contact)
 
 ---
 
@@ -66,7 +63,8 @@ This will generate two executables:
 
 server
 client
-🚀 Usage
+```
+## 🚀 Usage
 Start the server:
 ```bash
 ./server
