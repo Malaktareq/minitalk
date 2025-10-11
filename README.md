@@ -16,6 +16,9 @@ This project is part of the **42 Amman** curriculum and focuses on understanding
 - [Project Structure](#project-structure)
 - [What I Learned](#what-i-learned)
 - [How It Works](#how-it-works)
+- [Contributing](#contributing)
+- [License](#license)
+- [Contact](#contact)
 
 ---
 
@@ -27,7 +30,7 @@ It includes:
 - A **client**, which sends messages bit by bit using `SIGUSR1` and `SIGUSR2`.
 
 Each character of the message is translated into its **binary representation**, and each bit is sent as a signal.  
-The server reconstructs the bits to form the original message.
+The server reconstructs the bits to form the original message, storing the full message into a **buffer** before printing it — ensuring smoother, complete message handling.
 
 ---
 
@@ -36,6 +39,7 @@ The server reconstructs the bits to form the original message.
 - Communication between two separate processes using **signals only**  
 - Encodes and decodes messages bit-by-bit  
 - Handles invalid input and process IDs  
+- Stores the message in a **single buffer** before displaying it  
 - Clean, modular C codebase  
 - Focus on low-level system programming  
 
@@ -60,39 +64,30 @@ cd minitalk
 make
 This will generate two executables:
 
-nginx
-Copy code
 server
 client
 🚀 Usage
 Start the server:
-
-bash
+```bash
 ./server
+```
 The server will print its PID (Process ID).
 
-In another terminal, run the client with the server’s PID:
-
-bash
-Copy code
+---
+In another terminal, run the client with the server’s PID
+```bash
 ./client <server_pid> "Your message here"
-Example:
-bash
-Copy code
-./server
-# Suppose server prints: PID = 12345
-
+```
+Suppose server prints: PID = 12345
+```bash
 ./client 12345 "Hello from Malak!"
+```
 The server will output:
-
-csharp
-Copy code
 Hello from Malak!
- 🛰 Signal Communication Diagram
+## 🛰 Signal Communication Diagram
+```bash
 Here’s a simple overview of how communication happens between the client and the server:
 
-arduino
-Copy code
 Client Process                 Server Process
 ----------------               ----------------
 Message → "A" (ASCII 65)
@@ -102,7 +97,8 @@ Send bit 0 → SIGUSR1 ─────────▶ Interpreted as 0
 Send bit 1 → SIGUSR2 ─────────▶ Interpreted as 1
 ... repeats for all 8 bits ...
                                 Reconstructs 'A'
-                                Prints "A"
+                                Adds to buffer
+                                Prints full message when complete
 Visual summary:
 
 arduino
@@ -110,13 +106,13 @@ Copy code
 ┌──────────────┐         SIGUSR1 / SIGUSR2         ┌──────────────┐
 │    Client    │  ───────────────────────────────▶ │    Server    │
 │  encodes msg │                                   │ decodes bits │
-│  sends bits  │                                   │ prints chars │
+│  sends bits  │                                   │ stores in buf│
 └──────────────┘                                   └──────────────┘
 ```
+---
+
 ## 📁 Project Structure
 ```bash
-text
-Copy code
 minitalk/
 ├── Makefile
 ├── src/
@@ -129,7 +125,6 @@ minitalk/
 └── README.md
 ```
 ## 🧩 What I Learned
-
 - How UNIX signals (SIGUSR1, SIGUSR2) work
 
 - Setting up signal handlers with sigaction()
@@ -140,7 +135,11 @@ minitalk/
 
 - Building a simple protocol using only two signals
 
+- Managing and assembling a full message as a buffer, instead of printing one character at a time — for cleaner, more reliable communication
+
 - Handling asynchronous data transmission safely
+
+---
 
 ## ⚙️ How It Works
 Server
@@ -150,7 +149,9 @@ Waits indefinitely (while (1) pause();).
 
 Each received signal represents a bit (0 or 1).
 
-After collecting 8 bits, reconstructs a character and prints it.
+After collecting 8 bits, reconstructs a character and appends it to a message buffer.
+
+Once a full message is received (when a null byte is detected), prints the entire message at once from the buffer.
 
 Client
 Reads the server’s PID and message.
@@ -161,4 +162,4 @@ Loops over its 8 bits.
 
 Sends SIGUSR1 for 0, SIGUSR2 for 1.
 
-Waits briefly (usleep) to ensure proper timing.
+Waits briefly (usleep) between signals to ensure proper timing.
